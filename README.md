@@ -1,36 +1,36 @@
 # Predicción del riesgo de bajo desempeño en Saber Pro
 
-**Proyecto integrador – Universidad Santo Tomás, Seccional Tunja**  
-**Asignaturas:** Minería de Datos, Machine Learning y Cloud Computing  
-**Autores:** Mario Aparicio · William Gutiérrez · Gabriela Rojas
+**Proyecto académico – Universidad Santo Tomás, Seccional Tunja**  
+**Integrantes:** Mario Aparicio, William Gutiérrez y Gabriela Rojas
 
 ---
 
-## 1. ¿De qué trata el proyecto?
+## 1. ¿De qué se trata nuestro proyecto?
 
-En este proyecto desarrollamos una herramienta que busca identificar, antes de la presentación de las pruebas Saber Pro, estudiantes que podrían tener un mayor riesgo de obtener resultados bajos.
+En este proyecto quisimos crear una herramienta que ayude a identificar estudiantes que podrían tener dificultades en los resultados de las pruebas Saber Pro.
 
-La idea es usar información que ya se conoce del estudiante —por ejemplo, su modalidad de estudio, estrato, edad, condiciones familiares y horas de trabajo— para estimar una probabilidad de riesgo. El resultado puede servir como una señal de alerta para que las instituciones revisen qué estudiantes podrían necesitar acompañamiento académico.
+La idea fue trabajar con información que se puede conocer antes de presentar el examen, como la edad, el estrato, la modalidad de estudio, las horas de trabajo y algunos datos del entorno familiar. Con esa información, el sistema calcula una probabilidad que puede servir como señal para revisar si un estudiante podría necesitar acompañamiento.
 
-La herramienta **no busca etiquetar ni excluir estudiantes**. Es un apoyo para orientar acciones de acompañamiento y debe interpretarse junto con el contexto de cada persona.
+No buscamos ponerles etiquetas a los estudiantes ni decir quién va a obtener un resultado bajo. Lo que queremos es ofrecer una ayuda para que las instituciones puedan prestar atención y brindar apoyo cuando sea necesario.
 
-## 2. Objetivo
+## 2. ¿Qué nos propusimos hacer?
 
-Construir y poner en funcionamiento un proceso que permita:
+Durante el desarrollo del proyecto nos propusimos:
 
-- Organizar y preparar los datos relacionados con Saber Pro.
-- Explorar qué características presentan relación con los resultados.
-- Comparar diferentes modelos de Machine Learning.
-- Crear una API que reciba información de un estudiante y devuelva una estimación de riesgo.
-- Desplegar esa API en AWS y dejar evidencia de su funcionamiento.
+- Organizar y revisar los datos que íbamos a utilizar.
+- Analizar la información para encontrar algunos patrones.
+- Probar diferentes modelos para escoger uno que nos sirviera para hacer las predicciones.
+- Crear una aplicación sencilla donde se puedan ingresar los datos de un estudiante.
+- Publicar la aplicación en AWS para que se pueda probar desde internet.
+- Dejar los archivos y las evidencias organizados en este repositorio.
 
-## 3. Datos utilizados y preparación
+## 3. Los datos que utilizamos
 
-Se trabajó con registros anonimizados de Saber Pro correspondientes al periodo 2018–2022. El archivo original contenía **4.645 registros y 57 columnas**.
+Trabajamos con registros anonimizados de Saber Pro de los años 2018 a 2022. Al comienzo teníamos **4.645 registros y 57 columnas**.
 
-Durante la preparación se revisaron duplicados, identificadores repetidos, registros sin verificación de identidad y resultados inválidos o incompletos. Después de este proceso, el conjunto quedó con **4.379 registros y 47 columnas**.
+Antes de empezar con el análisis revisamos la información para quitar filas repetidas, registros que no cumplían las condiciones definidas y resultados incompletos o inválidos. Después de esa revisión nos quedaron **4.379 registros y 47 columnas**.
 
-Para construir la variable de riesgo se calculó el promedio de cinco módulos:
+Para saber cuáles estudiantes estaban dentro del grupo de riesgo, calculamos el promedio de cinco módulos:
 
 - Razonamiento cuantitativo.
 - Comunicación escrita.
@@ -38,158 +38,153 @@ Para construir la variable de riesgo se calculó el promedio de cinco módulos:
 - Inglés.
 - Competencias ciudadanas.
 
-Se consideró como grupo de riesgo al 25 % de estudiantes con los promedios más bajos. El punto de corte obtenido fue aproximadamente **136,3 puntos**. Esta definición se utiliza para el análisis del proyecto y no representa una clasificación oficial del ICFES.
+Luego tomamos el 25 % de los promedios más bajos como grupo de riesgo. En nuestros datos, el punto de corte quedó cerca de **136,3 puntos**. Esta fue una definición que usamos para desarrollar el proyecto; no es una clasificación oficial del ICFES.
 
-Los archivos de datos se encuentran en `data/raw/` y `data/processed/`. Los registros están anonimizados; aun así, antes de compartirlos se debe verificar que su publicación esté permitida por las condiciones de uso de la fuente.
+Los datos originales y los que quedaron después de la limpieza están en las carpetas `data/raw/` y `data/processed/`.
 
-## 4. Exploración y minería de datos
+## 4. ¿Qué encontramos al revisar los datos?
 
-En el análisis se encontraron diferencias entre algunos grupos. Por ejemplo:
+Al explorar la información encontramos diferencias entre algunos grupos. Por ejemplo:
 
-- El porcentaje de riesgo observado fue de aproximadamente **15,6 %** en la modalidad presencial y **50,9 %** en distancia.
-- En el estrato 1, el riesgo observado fue de **32,3 %**, mientras que en el estrato 4 fue de **12,5 %**.
-- El promedio fue de **159,1 puntos** entre quienes no trabajaban y de **146,5 puntos** entre quienes trabajaban más de 30 horas.
+- En nuestros datos, el riesgo observado fue de aproximadamente **15,6 %** en estudiantes de modalidad presencial y **50,9 %** en modalidad a distancia.
+- Para el estrato 1, el porcentaje observado fue de **32,3 %**, mientras que para el estrato 4 fue de **12,5 %**.
+- Quienes no trabajaban tuvieron un promedio de **159,1 puntos**, mientras que quienes trabajaban más de 30 horas tuvieron un promedio de **146,5 puntos**.
 
-También se aplicó agrupamiento con K-Means usando variables disponibles antes del examen. Se trabajó con cuatro grupos para describir perfiles de estudiantes. El resultado de silueta fue cercano a **0,12**, por lo que los grupos presentan bastante similitud entre sí y deben tomarse como una exploración, no como categorías definitivas.
+También usamos K-Means para organizar los registros en cuatro grupos y observar perfiles parecidos entre estudiantes. La medida de separación de esos grupos fue baja (silueta cercana a **0,12**), así que entendimos que no son grupos completamente separados. Los usamos como una forma de explorar los datos, no como categorías definitivas.
 
-Además, se incorporó información de acreditación de instituciones proveniente del SNIES para hacer comparaciones descriptivas. Estas relaciones muestran patrones en los datos, pero **no demuestran que una característica sea la causa de un resultado**.
+Además, revisamos información de acreditación de instituciones para hacer algunas comparaciones. Estos resultados nos muestran diferencias y patrones dentro de los datos, pero no significan que una condición sea la causa directa de un resultado.
 
-## 5. Modelos de Machine Learning
+## 5. Los modelos que probamos
 
-Se compararon varios modelos de clasificación, entre ellos regresión logística, K vecinos cercanos, máquinas de soporte vectorial, árbol de decisión, Random Forest, Extra Trees, AdaBoost y Gradient Boosting.
+Después de preparar y revisar los datos, comparamos varios modelos para ver cuál podía reconocer mejor los casos que habíamos definido como de riesgo. Probamos, entre otros, regresión logística, K vecinos cercanos, máquinas de soporte vectorial, árboles de decisión, Random Forest, Extra Trees, AdaBoost y Gradient Boosting.
 
-El modelo Gradient Boosting obtuvo el mejor resultado promedio en validación cruzada según PR-AUC (**0,785**). Sin embargo, para la API se eligió **regresión logística**, porque permite explicar de una manera más sencilla cómo se obtiene la estimación y facilita su ejecución en un entorno ligero.
+El modelo Gradient Boosting tuvo el mejor resultado promedio durante la validación, con un PR-AUC de **0,785**. Sin embargo, para poner en funcionamiento la aplicación escogimos **regresión logística**, porque es más sencilla de explicar y nos permitía llevar el modelo a la API de una forma más ligera.
 
-En la prueba con datos separados para evaluación, la regresión logística obtuvo:
+En las pruebas con los datos separados para evaluar el modelo, obtuvimos estos resultados:
 
-| Métrica | Resultado |
+| Resultado | Valor |
 |---|---:|
 | AUC ROC | 0,769 |
 | PR-AUC | 0,493 |
 | Brier score | 0,158 |
-| Precisión con el umbral de referencia | 0,513 |
-| Recall con el umbral de referencia | 0,438 |
+| Precisión con el umbral utilizado | 0,513 |
+| Recall con el umbral utilizado | 0,438 |
 
-Para la demostración se utilizó un umbral de aproximadamente **0,4036**. Con ese punto de corte, el sistema marcó cerca del **21,35 %** de los registros de prueba como posibles casos de riesgo. Estas métricas describen el desempeño en el conjunto de evaluación y no garantizan el mismo resultado en otros grupos o poblaciones.
+Para marcar un posible caso de riesgo usamos un umbral cercano a **0,4036**. Con ese valor, el modelo señaló aproximadamente el **21,35 %** de los registros de prueba.
 
-### Consideraciones de uso responsable
+Estas cifras nos sirven para entender cómo se comportó el modelo durante nuestras pruebas. No significan que siempre vaya a acertar ni que los resultados sean iguales con otros grupos de estudiantes.
 
-El análisis mostró diferencias importantes entre modalidades. Por ejemplo, el modelo tuvo un AUC aproximado de **0,557** en distancia y de **0,726** en presencial. Por esta razón, una predicción no debe usarse por sí sola para tomar decisiones sobre una persona.
+### Algo importante sobre el uso de las predicciones
 
-La herramienta debe servir para revisar posibles necesidades de apoyo, no para negar oportunidades, limitar el acceso a programas o establecer conclusiones definitivas sobre el desempeño futuro de un estudiante. También es importante revisar periódicamente el comportamiento del modelo en distintos grupos.
+Durante el análisis vimos que el comportamiento del modelo no fue igual en todas las modalidades. Por ejemplo, el AUC fue aproximadamente **0,557** en distancia y **0,726** en presencial.
 
-## 6. Aplicación de demostración y API
+Por eso creemos que el resultado debe revisarse con cuidado y junto con la situación de cada estudiante. La herramienta no debe utilizarse para negar oportunidades, excluir personas ni tomar decisiones definitivas. Su propósito es ayudar a identificar posibles necesidades de acompañamiento.
 
-El proyecto incluye una aplicación sencilla para ingresar datos de un estudiante y consultar la estimación del modelo.
+## 6. Prueba la aplicación desde internet
 
-Para ejecutar la demostración local desde la carpeta principal del proyecto:
+Esta es la forma más sencilla de conocer el resultado de nuestro trabajo: **no necesitas descargar el proyecto ni instalar programas**.
+
+<https://thebaves72fk4245prg5w62a7m0oqlih.lambda-url.us-east-1.on.aws/>
+
+Al abrir el enlace encontrarás el formulario de nuestra aplicación. Allí puedes ingresar los datos de prueba y solicitar una predicción.
+
+También dejamos un enlace para revisar si el servicio está respondiendo:
+
+<https://thebaves72fk4245prg5w62a7m0oqlih.lambda-url.us-east-1.on.aws/health>
+
+Si todo está funcionando, debe aparecer una respuesta indicando que el estado es `ok`.
+
+### Un ejemplo para hacer una prueba
+
+Puedes ingresar estos mismos datos en el formulario:
+
+| Dato | Valor |
+|---|---|
+| Edad | 24 |
+| Estrato | 2 |
+| Educación de la madre | 4 |
+| Horas de trabajo | 3 |
+| Valor de matrícula | 2 |
+| Modalidad | PRESENCIAL |
+| Origen de la institución | OFICIAL NACIONAL |
+| Género | F |
+
+Con esta combinación, en una de nuestras pruebas obtuvimos una probabilidad cercana al **32,36 %**. El resultado puede mostrarse con pequeñas diferencias de redondeo.
+
+La aplicación también permite revisar el resultado de una manera sencilla, sin tener que escribir directamente una solicitud para la API.
+
+## 7. ¿Cómo hicimos para que funcionara en internet?
+
+Para que otras personas pudieran probar la aplicación, la publicamos en AWS. En palabras sencillas, usamos estos servicios:
+
+- **Lambda:** es donde se ejecuta el código que recibe los datos y calcula la predicción.
+- **S3:** allí guardamos el archivo del modelo que utiliza la aplicación.
+- **CloudWatch:** nos permite revisar los registros y comprobar qué sucede cuando se ejecuta el servicio.
+- **AWS Budgets:** lo configuramos para estar pendientes de posibles gastos.
+- **Terraform:** nos ayudó a organizar la creación de los recursos de AWS.
+
+La función se configuró con Python 3.12. También dejamos una dirección web para abrir el formulario y otra para revisar si el servicio está activo.
+
+Aunque buscamos utilizar recursos que se ajustaran a las opciones gratuitas de AWS, eso no garantiza que el uso sea siempre gratis. Los cobros dependen del consumo y de las condiciones de la cuenta, por eso es importante revisar el presupuesto.
+
+Las capturas y los archivos que guardamos durante las pruebas están en la carpeta `evidencia/`.
+
+## 8. ¿Qué hay dentro de este repositorio?
+
+Organizamos los archivos en varias carpetas para que sea más fácil encontrar cada parte del trabajo:
+
+```text
+saberpro-risk-final/
+├── api/                 # Archivos que permiten hacer las predicciones
+├── data/
+│   ├── raw/              # Datos con los que comenzamos
+│   └── processed/        # Datos después de la limpieza
+├── evidencia/           # Capturas y pruebas del funcionamiento en AWS
+├── models/              # Modelo que entrenamos
+├── reports/             # Resultados, estadísticas y gráficas
+├── src/                 # Programas que usamos para limpiar y analizar
+├── terraform/           # Archivos para organizar los recursos de AWS
+├── demo_local.py        # Aplicación para probar desde el computador
+├── requirements.txt     # Herramientas de Python que necesita el proyecto
+└── run_all.sh           # Archivo que reúne los pasos del análisis
+```
+
+Algunos archivos que pueden ser útiles para conocer el proceso son:
+
+- `src/01_clean.py`: lo usamos para limpiar y preparar los datos.
+- `src/02_eda.py`: contiene el análisis exploratorio.
+- `src/03_mining.py` y `src/03b_mining_extra.py`: reúnen el trabajo de minería y agrupamiento.
+- `src/04_ml.py`: contiene las pruebas y comparación de modelos.
+- `api/app.py`: contiene el funcionamiento de la API y el formulario.
+- `demo_local.py`: permite abrir la aplicación en el computador.
+- `terraform/`: contiene los archivos que usamos para organizar el despliegue en AWS.
+
+## 9. Si quieres ejecutar la aplicación en tu computador
+
+También dejamos la opción de probar la aplicación localmente. Para hacerlo, primero debes tener Python instalado y abrir una terminal en la carpeta principal del proyecto.
+
+Instala las dependencias:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Después inicia la aplicación:
+
+```bash
 python demo_local.py
 ```
 
-Después, abre en el navegador:
+Cuando aparezca el mensaje de que el servidor está funcionando, abre esta dirección en el navegador:
 
 ```text
 http://localhost:8001
 ```
 
-La API cuenta con estas rutas:
+## 10. ¿Qué aprendimos y qué nos queda claro?
 
-| Método | Ruta | Función |
-|---|---|---|
-| GET | `/health` | Comprueba que el servicio esté disponible. |
-| POST | `/predict` | Recibe datos en formato JSON y devuelve la estimación de riesgo. |
-| GET | `/` | Muestra la página de demostración. |
+Con este trabajo pudimos recorrer varias etapas de un proyecto de datos: empezamos organizando la información, después buscamos patrones, comparamos modelos y finalmente construimos una aplicación que se puede probar desde internet.
 
-Ejemplo de solicitud para `POST /predict`:
+También aprendimos que obtener una buena métrica no es lo único importante. Hay que revisar cómo se comporta el modelo con diferentes grupos y entender que una predicción puede equivocarse. Por eso, consideramos que esta herramienta debe servir como apoyo para orientar el acompañamiento académico y siempre debe existir una revisión humana.
 
-```json
-{
-  "estrato": 2,
-  "fami_educacionmadre": 4,
-  "horas_trabajo": 3,
-  "valor_matricula": 2,
-  "edad": 24,
-  "estu_metodo_prgm": "PRESENCIAL",
-  "inst_origen": "OFICIAL NACIONAL",
-  "estu_genero": "F"
-}
-```
-
-La respuesta incluye la probabilidad estimada y un indicador que señala si se supera el umbral configurado. El servicio valida que la entrada sea un objeto JSON y que incluya al menos una variable reconocida, además de revisar valores numéricos inválidos.
-
-## 7. Despliegue en AWS
-
-La API se desplegó en AWS utilizando una arquitectura sencilla:
-
-- **AWS Lambda:** ejecuta la lógica de la API.
-- **Lambda Function URL:** permite consultar el servicio mediante una dirección HTTPS.
-- **Amazon S3:** almacena el archivo del modelo utilizado por la función.
-- **CloudWatch Logs:** permite consultar los registros de ejecución.
-- **AWS Budgets:** ayuda a vigilar el gasto de la cuenta.
-- **Terraform:** permite definir y administrar la infraestructura mediante archivos de configuración.
-
-La función Lambda se configuró con Python 3.12. El modelo se exportó a un archivo JSON para que la API pudiera utilizarlo sin tener que cargar todas las librerías de entrenamiento.
-
-La infraestructura se planteó buscando mantener los recursos dentro de los límites gratuitos disponibles, pero **AWS puede generar cobros** según el uso, la región y las condiciones vigentes de la cuenta. Por eso es importante revisar los presupuestos y los consumos. La evidencia del despliegue y de las pruebas se encuentra en `evidencia/`.
-
-La dirección real de la API se puede consultar en la salida de Terraform guardada en `evidencia/05_outputs.txt` o en los outputs del despliegue.
-
-## 8. Estructura del repositorio
-
-```text
-saberpro-risk-final/
-├── api/                 # Código de la API y modelo exportado
-├── data/
-│   ├── raw/              # Datos originales
-│   └── processed/        # Datos preparados y predicciones
-├── evidencia/           # Capturas y resultados de pruebas en AWS
-├── models/              # Modelo entrenado
-├── reports/             # Resultados, estadísticas y figuras
-├── src/                 # Scripts de limpieza, análisis y entrenamiento
-├── terraform/           # Archivos para crear la infraestructura en AWS
-├── demo_local.py        # Aplicación de demostración local
-├── requirements.txt     # Dependencias de Python
-└── run_all.sh           # Ejecución del flujo de análisis
-```
-
-## 9. Archivos principales
-
-- `src/01_clean.py`: limpieza y preparación de los datos.
-- `src/02_eda.py`: análisis exploratorio.
-- `src/03_mining.py` y `src/03b_mining_extra.py`: minería y agrupamiento.
-- `src/04_ml.py`: entrenamiento y comparación de modelos.
-- `src/06_cost_estimate.py`: estimación de costos.
-- `src/07_diagrams_es.py` y `src/10_build_report_es.py`: generación de recursos e informe en español.
-- `api/app.py`: lógica de la API y página de demostración.
-- `demo_local.py`: ejecución local de la aplicación.
-- `terraform/`: definición de los recursos de AWS.
-- `evidencia/`: archivos que permiten revisar las pruebas del despliegue.
-
-## 10. Reproducir el análisis
-
-Desde la carpeta principal, instala las dependencias:
-
-```bash
-pip install -r requirements.txt
-```
-
-El archivo `run_all.sh` reúne los pasos para regenerar los resultados del proyecto. En Windows se puede ejecutar desde una terminal que tenga Bash disponible:
-
-```bash
-bash run_all.sh
-```
-
-Algunos pasos pueden tardar dependiendo del equipo y de las dependencias instaladas. La ejecución del análisis no es necesaria para consultar la demostración local si ya se encuentran disponibles los archivos del modelo.
-
-## 11. Evidencias
-
-En la carpeta `evidencia/` se guardaron archivos de texto, respuestas de la API y capturas relacionadas con la creación de infraestructura y las pruebas del servicio. Allí se pueden consultar, entre otros, los resultados de Terraform, la prueba de salud (`/health`), una solicitud de predicción (`/predict`) y capturas de la función Lambda y de la demostración en el navegador.
-
-## 12. Conclusión
-
-Con este proyecto se integraron varias etapas: preparación de datos, análisis, comparación de modelos, construcción de una API y despliegue en la nube. El trabajo permitió pasar de un conjunto de datos a una herramienta funcional que entrega una estimación de riesgo a partir de información previa a la prueba.
-
-Los resultados también muestran que el modelo tiene limitaciones y que su comportamiento no es igual en todos los grupos. Por eso, su uso debe ser cuidadoso y estar acompañado de revisión humana. Su propósito es aportar información para orientar apoyos académicos, no reemplazar las decisiones de las instituciones ni definir el futuro de los estudiantes.
+Gracias por visitar nuestro proyecto.
